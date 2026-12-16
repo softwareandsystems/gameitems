@@ -1,0 +1,25 @@
+{
+  "name": "gameitems-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor del juego simulado de GameItems (misiones, tienda y subida de nivel)",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/index.ts",
+    "start": "tsx --env-file=.env src/index.ts",
+    "ipfs": "tsx --env-file=.env src/subir-ipfs.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "ethers": "^6.17.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

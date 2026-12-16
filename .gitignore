@@ -1,0 +1,12 @@
+# Secretos: nunca se suben (clave de la cuenta del juego, JWT de Pinata)
+.env
+.env.*
+!.env.example
+
+# Dependencias y resultados de compilar
+node_modules
+dist
+
+# Datos locales del servidor
+ipfs-cache.json
+*.log
