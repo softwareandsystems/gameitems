@@ -73,10 +73,6 @@ function PanelArena({ cuenta }: { cuenta: string }) {
             ))}
           </select>
         </label>
-        <label className="campo campo-s">
-          o ID
-          <input value={texto} onChange={(e) => setTexto(e.target.value)} inputMode="numeric" />
-        </label>
         <button className="btn" disabled={ocupado || id === null || !veredicto?.ok} onClick={entrar}>
           Entrar a la Arena
         </button>

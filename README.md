@@ -16,7 +16,7 @@ gameitems/
 |---|---|---|
 | `GameItems.sol` | NFT ERC-721 con nombre, nivel y rareza; tope de unidades por tipo; roles | 4.1, 4.2, 4.3, 4.6 |
 | `Marketplace.sol` | Intercambios entre jugadores y ventas directas, atómicos | 4.4, 4.5 |
-| `Arena.sol` | App externa de ejemplo: solo entra quien tenga una Espada del Dragón de nivel 12+ | 4.7 |
+| `Arena.sol` | App externa de ejemplo: solo entra quien tenga una Espada del Dragón con un nivel mínimo que se fija al desplegar (el informe usa 12; este prototipo usa 10) | 4.7 |
 | `server/` | Simula el servidor de la empresa; usa la cuenta del juego para subir niveles | 4.1, 4.6 |
 | `web/` | Dos accesos: jugador (mochila, intercambios, compra, consulta, misiones, Arena) y administrador, verificado con el contrato | todos |
 
@@ -40,7 +40,7 @@ Al abrir la web aparece la pantalla de entrada con **Jugador** y **Administrador
 | Cualquier cuenta que entra como **Jugador** | Ve solo su área: mochila, intercambios, compra, consulta, misiones y Arena |
 | La cuenta administradora que entra como **Administrador** | Ve solo el área de administración: solicitudes, forja, cuentas de juego y sistema |
 | Una cuenta que NO es administradora y elige **Administrador** | «Acceso denegado»; puede entrar como jugador o cambiar de cuenta |
-| Sin billetera | Solo «Consultar un objeto» |
+| Sin billetera | Solo «Explorar objetos» |
 
 La web compara la cuenta con `owner()` y `cuentasJuego()` del contrato. Esto solo decide qué se muestra: lo que protege de verdad es el contrato, que rechaza cualquier operación de administrador (`onlyOwner`) o de juego (`esCuentaJuego`) hecha por otra cuenta.
 
@@ -61,7 +61,7 @@ La cuenta administradora también puede jugar: pulsa **Salir** y entra como Juga
 3. Pestaña *Deploy*: entorno **Injected Provider - MetaMask** en Sepolia. Despliega en este orden:
    1. `GameItems` con `_administrador` = cuenta administradora y `_cuentaJuego` = cuenta del juego (se despliega con cualquier cuenta con ETH).
    2. `Marketplace` con `_direccionItems` = dirección de `GameItems`.
-   3. `Arena` con `_direccionItems`, `_tipoRequerido` = `1` (Espada del Dragón, el primer tipo que se crea) y `_nivelMinimo` = `12`.
+   3. `Arena` con `_direccionItems`, `_tipoRequerido` = `1` (Espada del Dragón, el primer tipo que se crea) y `_nivelMinimo` = `10` (el informe de ejemplo usa 12; con 10 la espada de la misión ya cumple el requisito, con 11 o 12 hace falta subirla antes).
 4. Anota las 3 direcciones y el **número de bloque** de la transacción de despliegue de `GameItems` (Etherscan, campo *Block*).
 
 ### 2. Servidor del juego
@@ -94,8 +94,26 @@ Abre http://localhost:5173 (Vite cambia de puerto si está ocupado; el servidor 
 2. Con una **cuenta jugador**: *Misiones* → *Completar misión* en «Cueva del Dragón».
 3. De nuevo como administrador: *Solicitudes* → *Firmar y crear*. El objeto llega al jugador.
 4. Como jugador: *Mochila* muestra la espada. En *Misiones* (sección Mercader), compra una piedra morada y úsala: el servidor pide a la cuenta del juego subir el nivel (10 → 15).
-5. *Arena* exige nivel 12: ahora el jugador puede entrar.
-6. Prueba *Transferir*, *Vender* e *Intercambiar* desde la mochila, *Comprar* (con el ID del objeto) y *Intercambios* (aceptar o cancelar) con una segunda cuenta jugador.
+5. *Arena* exige el nivel mínimo fijado al desplegar (10 en este prototipo): la espada de la misión ya entra. Para ver el recorrido «no entra, sube, entra», despliega la Arena con un mínimo mayor, por ejemplo 12.
+6. Prueba *Transferir*, *Vender* e *Intercambiar* desde la mochila, *Mercado* (lista de objetos en venta, con filtros) y *Intercambios* (aceptar o cancelar) con una segunda cuenta jugador.
+
+## Publicar en internet (Vercel + Render)
+
+La **web** va en Vercel y el **servidor del juego** en Render. Los contratos ya están en Sepolia y no cambian.
+
+**Servidor en Render** (*New → Web Service*, conectando el repositorio):
+
+| Campo | Valor |
+|---|---|
+| Root Directory | `server` |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+
+Variables de entorno (en el panel de Render, no en el repositorio): `RPC_URL`, `ITEMS_ADDRESS`, `GAME_PRIVATE_KEY` (cuenta Juego de pruebas), `PINATA_JWT` (opcional) y `WEB_ORIGIN` con la dirección de la web en Vercel (varias separadas por coma, sin barra final). Render define `PORT` solo. Comprueba con `https://<tu-servicio>.onrender.com/api/salud`.
+
+**Web en Vercel** (*Add New → Project*): *Root Directory* `web`, framework Vite, *Build Command* `npm run build`, *Output* `dist`. Variables: `VITE_ITEMS_ADDRESS`, `VITE_MARKET_ADDRESS`, `VITE_ARENA_ADDRESS`, `VITE_DEPLOY_BLOCK`, `VITE_RPC_URLS`, `VITE_IPFS_GATEWAY` y `VITE_SERVER_URL` con la dirección `https` de Render. Todo lo que empieza con `VITE_` es público: nunca pongas ahí claves.
+
+En el plan gratuito de Render el servidor se duerme tras un rato sin uso (el primer pedido tarda unos segundos) y al reiniciar pierde monedas, piedras y solicitudes pendientes: el estado del juego está en memoria. Los objetos están en la cadena y no se pierden.
 
 ## Imágenes y descripciones en IPFS (Pinata)
 
@@ -108,6 +126,8 @@ Sin esto todo funciona; los objetos se muestran con un icono según su tipo. Par
 5. Para ver las imágenes en la web, en `web/.env` pon tu puerta de enlace dedicada de Pinata (*Gateways* en el panel): `VITE_IPFS_GATEWAY=https://<tu-gateway>.mypinata.cloud/ipfs/`. Si falla, la web prueba `ipfs.io` y `dweb.link`.
 
 El nivel no va en el JSON porque cambia y vive en el contrato. Para cambiar una imagen o descripción, edita el archivo o `server/src/juego.ts` y vuelve a ejecutar; los cambios generan un CID nuevo.
+
+Si un objeto se creó sin IPFS, en *Forja → Objetos sin IPFS* el administrador puede poner la dirección `ipfs://…` **una sola vez** (`asignarURI`): si el objeto ya tiene una, el contrato no deja cambiarla. La dirección sale de `npm run ipfs` en `server/`.
 
 La API de Pinata usada es `POST https://uploads.pinata.cloud/v3/files` con `network=public`. IPFS no garantiza permanencia por sí solo: alguien debe mantener los archivos anclados (límite reconocido en el informe).
 

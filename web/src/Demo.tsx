@@ -155,7 +155,7 @@ export default function Demo() {
               <Icono nombre="Espada del Dragón" rareza={3} tam={64} />
               <div>
                 <p className="tenue">Para cruzar el portal necesitas</p>
-                <p className="portal-req">Espada del Dragón · nivel 12+</p>
+                <p className="portal-req">Espada del Dragón · nivel 10+</p>
               </div>
             </div>
           )}

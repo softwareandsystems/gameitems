@@ -1018,3 +1018,72 @@ a:focus-visible,
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* búsqueda y listas sin números */
+.filtros {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+.filtros input {
+  flex: 2 1 200px;
+}
+.filtros select {
+  flex: 1 1 150px;
+  width: auto;
+}
+.filtros .casilla-s {
+  margin: 0;
+  align-items: center;
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+}
+.filtros .casilla-s input {
+  flex: 0 0 auto;
+  width: auto;
+}
+.rejilla-s {
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 0.7rem;
+}
+.ofertas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.8rem;
+}
+.oferta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.9rem 0.8rem;
+  background: var(--panel);
+  border: 2px solid var(--c);
+  border-radius: 2px;
+  text-align: center;
+}
+.oferta h3 {
+  font-size: 1rem;
+  color: var(--c);
+}
+.oferta .nivel {
+  width: 100%;
+}
+.oferta .btn {
+  width: 100%;
+  margin-top: 0.3rem;
+}
+
+/* exploración pública: sin menú lateral */
+.publico {
+  min-height: 100vh;
+  background-color: var(--fondo);
+  color: var(--texto);
+}
+.publico main {
+  margin: 0 auto;
+}

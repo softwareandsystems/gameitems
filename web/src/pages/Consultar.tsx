@@ -1,37 +1,56 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Cargando, ErrorCarga } from '../components/Estado'
 import { Direccion } from '../components/Direccion'
-import { Ficha } from '../components/Objeto'
+import { BarraFiltros, FILTRO_VACIO, filtrar } from '../components/Catalogo'
+import { Ficha, Ranura } from '../components/Objeto'
 import { hay } from '../config'
 import { buscarEventos, itemsLectura, marcaDeTiempo, marketLectura } from '../lib/contracts'
-import { aId, eth, fecha, urlTx } from '../lib/format'
-import { cargarObjeto, cargarTipos } from '../lib/items'
+import { eth, fecha, urlTx } from '../lib/format'
+import { cargarObjeto, cargarTipos, cargarTodos } from '../lib/items'
 import { useCarga } from '../lib/useCarga'
 import { useWallet } from '../lib/wallet'
 
 const CERO = '0x0000000000000000000000000000000000000000'
 
 export default function Consultar() {
-  const [texto, setTexto] = useState('')
-  const [consulta, setConsulta] = useState<bigint | null>(null)
   const { cuenta } = useWallet()
+  const { datos, cargando, error, recargar } = useCarga(cargarTodos, [])
+  const [filtro, setFiltro] = useState(FILTRO_VACIO)
+  const [sel, setSel] = useState<bigint | null>(null)
+  const detalle = useRef<HTMLDivElement>(null)
+  const lista = datos ? filtrar(datos, filtro) : []
+
+  function elegir(id: bigint) {
+    setSel(id)
+    setTimeout(() => detalle.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100)
+  }
 
   return (
     <>
-      <form
-        className="busqueda"
-        onSubmit={(e) => {
-          e.preventDefault()
-          setConsulta(aId(texto))
-        }}
-      >
-        <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="ID del objeto" inputMode="numeric" />
-        <button className="btn" disabled={aId(texto) === null}>
-          Consultar
+      <div className="barra-herramientas">
+        <h2>{datos ? `${datos.length} objeto${datos.length === 1 ? '' : 's'} creado${datos.length === 1 ? '' : 's'}` : 'Objetos'}</h2>
+        <button className="btn btn-sec" onClick={recargar} disabled={cargando}>
+          Actualizar
         </button>
-      </form>
+      </div>
 
-      {consulta !== null && <Detalle id={consulta} yo={cuenta} />}
+      {cargando && !datos && <Cargando texto="Leyendo objetos…" />}
+      {error && <ErrorCarga mensaje={error} alReintentar={recargar} />}
+      {datos && datos.length === 0 && <p className="vacio">Aún no se ha creado ningún objeto.</p>}
+
+      {datos && datos.length > 0 && (
+        <>
+          <BarraFiltros objetos={datos} filtro={filtro} alCambiar={setFiltro} conVenta />
+          {lista.length === 0 && <p className="vacio">Ningún objeto coincide con la búsqueda.</p>}
+          <div className="rejilla">
+            {lista.map((o) => (
+              <Ranura key={o.id.toString()} objeto={o} activa={o.id === sel} enVenta={!!o.venta} alElegir={() => elegir(o.id)} />
+            ))}
+          </div>
+        </>
+      )}
+
+      <div ref={detalle}>{sel !== null && <Detalle id={sel} yo={cuenta} />}</div>
       <Escasez />
     </>
   )

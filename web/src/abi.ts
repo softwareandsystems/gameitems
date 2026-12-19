@@ -33,9 +33,11 @@ export const ITEMS_ABI = [
   'function tokensDe(address propietario) view returns (uint256[])',
   'function crearTipo(string nombre, uint256 tope)',
   'function crearObjeto(address jugador, uint256 tipoId, uint256 nivelInicial, uint256 rareza, string uri)',
+  'function asignarURI(uint256 tokenId, string uri)',
   // eventos
   'event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)',
   'event TipoCreado(uint256 indexed tipoId, string nombre, uint256 tope)',
+  'event URIAsignada(uint256 indexed tokenId, string uriIPFS)',
   'event ObjetoCreado(uint256 indexed tokenId, address indexed propietario, uint256 indexed tipoId, uint256 nivel, uint256 rareza)',
   'event JuegoAutorizado(address indexed cuenta)',
   'event JuegoRetirado(address indexed cuenta)',
@@ -53,6 +55,7 @@ export const MARKET_ABI = [
   'function publicarVenta(uint256 tokenId, uint256 precio)',
   'function comprar(uint256 tokenId) payable',
   'function cancelarVenta(uint256 tokenId)',
+  'event VentaPublicada(uint256 indexed tokenId, address indexed vendedor, uint256 precio)',
   'event VentaRealizada(uint256 indexed tokenId, address indexed vendedor, address indexed comprador, uint256 precio)',
 ]
 

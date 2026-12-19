@@ -27,7 +27,8 @@ export const config = {
   itemsAddress: requerido("ITEMS_ADDRESS"),
   gameKey: requerido("GAME_PRIVATE_KEY"),
   port: Number(process.env.PORT || 3001),
-  webOrigin: process.env.WEB_ORIGIN || "http://localhost:5173",
+  // Direcciones de la web permitidas, separadas por coma (sin barra final).
+  webOrigenes: (process.env.WEB_ORIGIN || "http://localhost:5173").split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean),
 };
 
 export const provider = new JsonRpcProvider(config.rpcUrl, sepolia, { staticNetwork: sepolia, cacheTimeout: -1 });

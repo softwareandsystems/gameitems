@@ -56,12 +56,12 @@ const JUGADOR: Grupo[] = [
     paginas: [
       { id: 'inventario', etiqueta: 'Mochila', titulo: 'Mochila', vista: <Inventario /> },
       { id: 'intercambios', etiqueta: 'Intercambios', titulo: 'Intercambios', vista: <Intercambios /> },
-      { id: 'comprar', etiqueta: 'Comprar', titulo: 'Comprar un objeto en venta', vista: <Comprar /> },
+      { id: 'comprar', etiqueta: 'Mercado', titulo: 'Mercado de objetos', vista: <Comprar /> },
     ],
   },
   {
     nombre: 'Explorar',
-    paginas: [{ id: 'consultar', etiqueta: 'Consultar objeto', titulo: 'Consultar un objeto', vista: <Consultar />, publica: true }],
+    paginas: [{ id: 'consultar', etiqueta: 'Explorar objetos', titulo: 'Objetos del reino', vista: <Consultar />, publica: true }],
   },
   {
     nombre: 'Mundo',
@@ -110,9 +110,9 @@ export default function App() {
 
   if (!hay.items) return ruta === 'demo' ? <Demo /> : <Inicio />
 
-  // Sin sesión: pantalla de entrada (solo «Consultar objeto» es público).
+  // Sin sesión: pantalla de entrada (solo «Explorar objetos» es público).
   const publica = ruta === 'consultar'
-  if ((!cuenta || !modo) && !publica) return <Entrada />
+  if (!cuenta || !modo) return publica ? <Explorar /> : <Entrada />
   if (cuenta && modo === 'admin' && cargado && !esAdmin) return <Denegado cuenta={cuenta} />
 
   return (
@@ -180,6 +180,23 @@ export default function App() {
   )
 }
 
+/** Exploración pública: solo los objetos, sin menú lateral. */
+function Explorar() {
+  return (
+    <div className="publico">
+      <header className="barra">
+        <h1>Objetos del reino</h1>
+        <a className="btn" href="#">
+          Entrar
+        </a>
+      </header>
+      <main>
+        <Consultar />
+      </main>
+    </div>
+  )
+}
+
 /** Lo que ve cualquier persona si el proyecto aún no está conectado a los contratos. */
 function Inicio() {
   return (
@@ -220,7 +237,7 @@ function Entrada() {
       </div>
       {!hayMetaMask && <p className="error-campo">Instala MetaMask para entrar.</p>}
       {error && <p className="error-campo">{error}</p>}
-      <a href="#consultar">Consultar un objeto sin entrar</a>
+      <a href="#consultar">Explorar los objetos sin entrar</a>
     </div>
   )
 }

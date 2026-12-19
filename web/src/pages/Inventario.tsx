@@ -3,11 +3,12 @@ import { useState } from 'react'
 import { Cargando, ErrorCarga, RequiereWallet } from '../components/Estado'
 import { Modal } from '../components/Modal'
 import { Ficha, Ranura } from '../components/Objeto'
+import { SelectorObjeto } from '../components/SelectorObjeto'
 import { CONFIG, hay } from '../config'
 import { autorizarObjeto } from '../lib/aprobar'
 import { itemsCon, marketCon } from '../lib/contracts'
-import { aId, corta, direccionONull, mismaDireccion } from '../lib/format'
-import { cargarObjeto, objetosDe, type Objeto } from '../lib/items'
+import { corta, direccionONull, mismaDireccion } from '../lib/format'
+import { objetosDe, type Objeto } from '../lib/items'
 import { useTx } from '../lib/tx'
 import { useCarga } from '../lib/useCarga'
 import { useWallet } from '../lib/wallet'
@@ -176,36 +177,29 @@ function Vender({ objeto, alCerrar, alTerminar }: { objeto: Objeto; alCerrar: ()
 }
 
 function Intercambiar({ objeto, cuenta, alCerrar, alTerminar }: { objeto: Objeto; cuenta: string; alCerrar: () => void; alTerminar: () => void }) {
-  const [texto, setTexto] = useState('')
-  const deseadoId = aId(texto)
-  const { datos: deseado, error } = useCarga(async () => (deseadoId === null ? null : cargarObjeto(deseadoId)), [deseadoId?.toString() ?? ''])
+  const [deseado, setDeseado] = useState<Objeto | null>(null)
   const { ocupado, ejecutar } = useTx()
   const { obtenerFirmante } = useWallet()
-  const propio = !!deseado && mismaDireccion(deseado.propietario, cuenta)
 
   async function ofrecer() {
-    if (deseadoId === null) return
+    if (!deseado) return
     const firmante = await obtenerFirmante()
     if (!(await autorizarObjeto(ejecutar, firmante, objeto.id, CONFIG.market))) return
-    const hash = await ejecutar('Ofrecer intercambio', () => marketCon(firmante).ofrecerIntercambio(objeto.id, deseadoId))
+    const hash = await ejecutar('Ofrecer intercambio', () => marketCon(firmante).ofrecerIntercambio(objeto.id, deseado.id))
     if (hash) alTerminar()
   }
 
   return (
     <Modal titulo={`Intercambiar ${objeto.nombre} #${objeto.id}`} alCerrar={alCerrar}>
-      <label className="campo">
-        ID del objeto que quieres
-        <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. 3" inputMode="numeric" autoFocus />
-      </label>
-      {deseadoId !== null && error && <p className="error-campo">Ese objeto no existe.</p>}
-      {propio && <p className="error-campo">Ya es tuyo.</p>}
-      {deseado && !propio && <Ficha objeto={deseado} yo={cuenta} />}
+      <p className="tenue">Elige el objeto que quieres a cambio:</p>
+      <SelectorObjeto cuenta={cuenta} elegido={deseado} alElegir={setDeseado} />
+      {deseado && <Ficha objeto={deseado} yo={cuenta} />}
       <p className="tenue">Se piden dos firmas: autorizar y ofrecer.</p>
       <div className="modal-pie">
         <button className="btn btn-sec" onClick={alCerrar}>
           Cancelar
         </button>
-        <button className="btn" disabled={!deseado || propio || ocupado} onClick={ofrecer}>
+        <button className="btn" disabled={!deseado || ocupado} onClick={ofrecer}>
           Ofrecer intercambio
         </button>
       </div>

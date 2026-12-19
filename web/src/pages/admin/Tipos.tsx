@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { Direccion } from '../../components/Direccion'
 import { Cargando, ErrorCarga, RequiereWallet } from '../../components/Estado'
 import { itemsCon } from '../../lib/contracts'
 import { RAREZAS, aId, direccionONull } from '../../lib/format'
-import { cargarTipos, type TipoInfo } from '../../lib/items'
+import { cargarTipos, cargarTodos, type Objeto, type TipoInfo } from '../../lib/items'
 import { useRoles } from '../../lib/roles'
 import { useTx } from '../../lib/tx'
 import { useCarga } from '../../lib/useCarga'
@@ -37,6 +38,7 @@ function Panel({ cuenta }: { cuenta: string }) {
       {!esAdmin && <p className="error-campo">Esta cuenta no es la administradora del contrato.</p>}
       <NuevoTipo tipos={tipos} esAdmin={esAdmin} alTerminar={recargar} />
       <CrearObjeto cuenta={cuenta} tipos={tipos} esAdmin={esAdmin} alTerminar={recargar} />
+      <SinIpfs esAdmin={esAdmin} />
     </>
   )
 }
@@ -185,5 +187,68 @@ function CrearObjeto({ cuenta, tipos, esAdmin, alTerminar }: { cuenta: string; t
         </button>
       </div>
     </>
+  )
+}
+
+/** Objetos que quedaron sin dirección de IPFS: el administrador la puede poner una sola vez. */
+function SinIpfs({ esAdmin }: { esAdmin: boolean }) {
+  const { datos, cargando, error, recargar } = useCarga(cargarTodos, [])
+  if (cargando && !datos) return null
+  if (error) return <ErrorCarga mensaje={error} alReintentar={recargar} />
+  const sin = (datos ?? []).filter((o) => !o.uri)
+  if (sin.length === 0) return null
+  return (
+    <>
+      <h2>Objetos sin IPFS</h2>
+      <p className="tenue">Se puede asignar una sola vez; después ya no se cambia.</p>
+      <div className="tabla-marco">
+        <table className="tabla">
+          <thead>
+            <tr>
+              <th>Objeto</th>
+              <th>Dueño</th>
+              <th>Dirección IPFS</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {sin.map((o) => (
+              <FilaSinIpfs key={o.id.toString()} objeto={o} esAdmin={esAdmin} alTerminar={recargar} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
+function FilaSinIpfs({ objeto, esAdmin, alTerminar }: { objeto: Objeto; esAdmin: boolean; alTerminar: () => void }) {
+  const [uri, setUri] = useState('')
+  const { ocupado, ejecutar } = useTx()
+  const { obtenerFirmante } = useWallet()
+  const valida = uri.trim().startsWith('ipfs://') && uri.trim().length > 7
+
+  async function asignar() {
+    const firmante = await obtenerFirmante()
+    if (await ejecutar(`Asignar IPFS a #${objeto.id}`, () => itemsCon(firmante).asignarURI(objeto.id, uri.trim()))) alTerminar()
+  }
+
+  return (
+    <tr>
+      <td>
+        #{objeto.id.toString()} {objeto.nombre}
+      </td>
+      <td>
+        <Direccion valor={objeto.propietario} />
+      </td>
+      <td>
+        <input value={uri} onChange={(e) => setUri(e.target.value)} placeholder="ipfs://…" spellCheck={false} />
+      </td>
+      <td>
+        <button className="btn btn-s" disabled={!esAdmin || ocupado || !valida} onClick={asignar}>
+          Asignar
+        </button>
+      </td>
+    </tr>
   )
 }

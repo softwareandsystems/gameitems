@@ -42,6 +42,7 @@ contract GameItems is ERC721, Ownable {
     event TipoCreado(uint256 indexed tipoId, string nombre, uint256 tope);
     event ObjetoCreado(uint256 indexed tokenId, address indexed propietario, uint256 indexed tipoId, uint256 nivel, uint256 rareza);
     event NivelActualizado(uint256 indexed tokenId, uint256 nivelAnterior, uint256 nivelNuevo);
+    event URIAsignada(uint256 indexed tokenId, string uriIPFS);
     event JuegoAutorizado(address indexed cuenta);
     event JuegoRetirado(address indexed cuenta);
 
@@ -111,6 +112,17 @@ contract GameItems is ERC721, Ownable {
         objetos[_tokenId].nivel = _nivelNuevo;
 
         emit NivelActualizado(_tokenId, nivelAnterior, _nivelNuevo);
+    }
+
+    // Solo rellena un objeto que quedo sin IPFS; si ya tiene direccion, no se puede cambiar.
+    function asignarURI(uint256 _tokenId, string memory _uriIPFS) public onlyOwner {
+        require(_ownerOf(_tokenId) != address(0), "El NFT no existe");
+        require(bytes(objetos[_tokenId].uriIPFS).length == 0, "El objeto ya tiene IPFS");
+        require(bytes(_uriIPFS).length > 0, "La direccion IPFS esta vacia");
+
+        objetos[_tokenId].uriIPFS = _uriIPFS;
+
+        emit URIAsignada(_tokenId, _uriIPFS);
     }
 
     function existe(uint256 _tokenId) public view returns (bool) {

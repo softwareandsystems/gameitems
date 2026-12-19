@@ -34,7 +34,7 @@ class ErrorHttp extends Error {
 const app = express();
 // Acepta cualquier puerto de localhost (Vite cambia de puerto si el 5173 esta ocupado) y, si se publica la web, WEB_ORIGIN.
 const origenPermitido = (origen: string | undefined) =>
-  !origen || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen) || origen === config.webOrigin;
+  !origen || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen) || config.webOrigenes.includes(origen);
 app.use(cors({ origin: (origen, devolver) => devolver(null, origenPermitido(origen)) }));
 app.use(express.json());
 

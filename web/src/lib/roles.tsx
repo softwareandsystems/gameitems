@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { hay } from '../config'
 import { itemsLectura } from './contracts'
 import { mismaDireccion } from './format'
@@ -54,6 +54,14 @@ export function RolesProvider({ children }: { children: ReactNode }) {
     else localStorage.removeItem(CLAVE)
     setModo(m)
   }, [])
+
+  // Si en MetaMask se cambia a otra cuenta con la web abierta, se vuelve a pedir el acceso:
+  // así nadie queda dentro de la sesión (jugador o administrador) de la cuenta anterior.
+  const anterior = useRef<string | null>(null)
+  useEffect(() => {
+    if (anterior.current && cuenta && !mismaDireccion(anterior.current, cuenta)) elegirModo(null)
+    anterior.current = cuenta
+  }, [cuenta, elegirModo])
 
   const vista: Vista = modo === 'admin' && roles.esAdmin ? 'admin' : 'jugador'
   const valor = useMemo<Roles>(() => ({ ...roles, modo, vista, elegirModo }), [roles, modo, vista, elegirModo])
