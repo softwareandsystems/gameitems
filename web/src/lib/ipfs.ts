@@ -7,7 +7,7 @@ export interface Metadatos {
 }
 
 /** Puertas de enlace a IPFS en orden de prueba: la configurada (por ejemplo la de Pinata) y dos abiertas de respaldo. */
-const PUERTAS = [...new Set([CONFIG.ipfsGateway, 'https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/'])]
+const PUERTAS = [...new Set([CONFIG.ipfsGateway, 'https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/'])]
 
 export function cantidadPuertas(): number {
   return PUERTAS.length

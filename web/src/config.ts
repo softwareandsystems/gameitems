@@ -20,7 +20,7 @@ export const CONFIG = {
     .filter(Boolean),
   /** Bloque en que se desplegó GameItems: desde ahí se buscan los eventos. */
   deployBlock: Number(env.VITE_DEPLOY_BLOCK || 0),
-  ipfsGateway: (env.VITE_IPFS_GATEWAY || 'https://ipfs.io/ipfs/').replace(/\/?$/, '/'),
+  ipfsGateway: (env.VITE_IPFS_GATEWAY || 'https://gateway.pinata.cloud/ipfs/').replace(/\/?$/, '/'),
 }
 
 export const hay = {

@@ -123,7 +123,7 @@ Sin esto todo funciona; los objetos se muestran con un icono según su tipo. Par
 2. En `server/.env`: `PINATA_JWT=<el JWT>`. El JWT queda solo en el servidor; la web nunca lo ve.
 3. Comprueba que funciona: `cd server` y `npm run ipfs`. Sube las 3 imágenes (`metadata/imagenes`) y un JSON por objeto, y muestra los `ipfs://…`.
 4. Desde ahí, cada misión de objeto sube su imagen y su JSON (nombre, descripción, imagen, rareza) la primera vez y guarda el resultado en `server/ipfs-cache.json`. La URI `ipfs://<CID del JSON>` es la que el administrador firma en el contrato (se ve en *Solicitudes*, columna IPFS).
-5. Para ver las imágenes en la web, en `web/.env` pon tu puerta de enlace dedicada de Pinata (*Gateways* en el panel): `VITE_IPFS_GATEWAY=https://<tu-gateway>.mypinata.cloud/ipfs/`. Si falla, la web prueba `ipfs.io` y `dweb.link`.
+5. Para ver las imágenes en la web, en `web/.env` pon tu puerta de enlace dedicada de Pinata (*Gateways* en el panel): `VITE_IPFS_GATEWAY=https://<tu-gateway>.mypinata.cloud/ipfs/`. Por defecto usa `gateway.pinata.cloud` (la puerta pública de Pinata, con límites de uso); `ipfs.io` y `dweb.link` ya no sirven archivos directos.
 
 El nivel no va en el JSON porque cambia y vive en el contrato. Para cambiar una imagen o descripción, edita el archivo o `server/src/juego.ts` y vuelve a ejecutar; los cambios generan un CID nuevo.
 
