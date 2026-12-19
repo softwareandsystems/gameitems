@@ -53,7 +53,7 @@ function Panel() {
   return (
     <>
       {!esAdmin && <p className="error-campo">Esta cuenta no es la administradora del contrato.</p>}
-      <p className="tenue">Cada juego o servidor usa una cuenta propia. Puede entregar los objetos de las misiones (dentro del tope de cada tipo) y subir su nivel.</p>
+      <p className="tenue">Una cuenta de juego puede entregar objetos (dentro del tope de cada tipo) y subir su nivel. Aquí la cuenta de juego es el contrato Misiones: ninguna persona guarda su clave. Si retiras una cuenta, el juego deja de entregar.</p>
 
       <h2>Cuentas autorizadas</h2>
       {cargando && !datos && <Cargando />}

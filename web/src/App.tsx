@@ -11,6 +11,7 @@ import Intercambios from './pages/Intercambios'
 import Inventario from './pages/Inventario'
 import Juego from './pages/Juego'
 import Juegos from './pages/admin/Juegos'
+import Misiones from './pages/admin/Misiones'
 import Sistema from './pages/admin/Sistema'
 import Solicitudes from './pages/admin/Solicitudes'
 import Tipos from './pages/admin/Tipos'
@@ -23,6 +24,7 @@ const GLIFOS: Record<string, string> = {
   juego: 'M5 3h10v14H5ZM8 7h4M8 10h4M8 13h3',
   arena: 'M4 16 14 4M16 16 6 4M3 14l3 3M17 14l-3 3',
   solicitudes: 'M5 2h10v16H5ZM8 6h4M8 9h4M9 14a2 2 0 1 0 2 0',
+  misiones: 'M3 16 8 5l4 7 2-3 3 7ZM3 16h14',
   tipos: 'M3 8h11l3 3H3ZM6 8V5h8v3M7 11v5M13 11v5',
   juegos: 'M3 7h14v8H3ZM7 11h2M6 10v2M13 10h.01M15 12h.01',
   sistema: 'M10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM10 2v3M10 15v3M2 10h3M15 10h3M4.5 4.5l2 2M13.5 13.5l2 2M4.5 15.5l2-2M13.5 6.5l2-2',
@@ -76,7 +78,8 @@ const ADMIN: Grupo[] = [
   {
     nombre: 'Sala del Maestro',
     paginas: [
-      { id: 'solicitudes', etiqueta: 'Entregas', titulo: 'Objetos entregados por el juego', vista: <Solicitudes /> },
+      { id: 'solicitudes', etiqueta: 'Entregas', titulo: 'Premios entregados por el contrato', vista: <Solicitudes /> },
+      { id: 'misiones', etiqueta: 'Misiones', titulo: 'Puesta a punto del juego', vista: <Misiones /> },
       { id: 'tipos', etiqueta: 'Forja', titulo: 'Forja de objetos', vista: <Tipos /> },
       { id: 'juegos', etiqueta: 'Juegos', titulo: 'Cuentas de juego', vista: <Juegos /> },
       { id: 'sistema', etiqueta: 'Sistema', titulo: 'Estado del sistema', vista: <Sistema /> },

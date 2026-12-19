@@ -1,5 +1,5 @@
 import { Contract, FallbackProvider, JsonRpcProvider, Network, type ContractRunner, type EventLog, type Provider } from 'ethers'
-import { ARENA_ABI, ITEMS_ABI, MARKET_ABI } from '../abi'
+import { ARENA_ABI, ITEMS_ABI, MARKET_ABI, MISIONES_ABI } from '../abi'
 import { CHAIN_ID, CONFIG } from '../config'
 
 const red = Network.from(CHAIN_ID)
@@ -19,18 +19,20 @@ export const lectura = crearProveedor()
 export const itemsLectura = new Contract(CONFIG.items, ITEMS_ABI, lectura)
 export const marketLectura = new Contract(CONFIG.market, MARKET_ABI, lectura)
 export const arenaLectura = new Contract(CONFIG.arena, ARENA_ABI, lectura)
+export const misionesLectura = new Contract(CONFIG.misiones, MISIONES_ABI, lectura)
 
 export const itemsCon = (runner: ContractRunner) => new Contract(CONFIG.items, ITEMS_ABI, runner)
 export const marketCon = (runner: ContractRunner) => new Contract(CONFIG.market, MARKET_ABI, runner)
 export const arenaCon = (runner: ContractRunner) => new Contract(CONFIG.arena, ARENA_ABI, runner)
+export const misionesCon = (runner: ContractRunner) => new Contract(CONFIG.misiones, MISIONES_ABI, runner)
 
 /**
  * Busca eventos por tramos para no exceder el límite de bloques de los nodos públicos.
  * Parte del bloque de despliegue (VITE_DEPLOY_BLOCK); si no está configurado, mira los últimos 200 000 bloques.
  */
-export async function buscarEventos(contrato: Contract, filtro: Parameters<Contract['queryFilter']>[0]): Promise<EventLog[]> {
+export async function buscarEventos(contrato: Contract, filtro: Parameters<Contract['queryFilter']>[0], bloqueInicial = CONFIG.deployBlock): Promise<EventLog[]> {
   const ultimo = await lectura.getBlockNumber()
-  let desde = CONFIG.deployBlock || Math.max(0, ultimo - 200_000)
+  let desde = bloqueInicial || Math.max(0, ultimo - 200_000)
   let paso = 20_000
   const resultado: EventLog[] = []
   while (desde <= ultimo) {

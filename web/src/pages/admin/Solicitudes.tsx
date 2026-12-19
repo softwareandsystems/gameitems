@@ -1,70 +1,92 @@
 import { Cargando, ErrorCarga, RequiereWallet } from '../../components/Estado'
 import { Direccion } from '../../components/Direccion'
-import { RAREZAS, urlTx } from '../../lib/format'
-import { aHttp } from '../../lib/ipfs'
-import { servidor } from '../../lib/servidor'
+import { CONFIG, hay } from '../../config'
+import { buscarEventos, marcaDeTiempo, misionesLectura } from '../../lib/contracts'
+import { RAREZAS, fecha, urlTx } from '../../lib/format'
+import { MISIONES_DATOS } from '../../lib/misiones'
 import { useCarga } from '../../lib/useCarga'
 
 export default function Solicitudes() {
   return <RequiereWallet>{() => <Panel />}</RequiereWallet>
 }
 
-/** Historial de objetos que el juego entregó solo, con la cuenta de juego autorizada. */
+interface Entrega {
+  jugador: string
+  misionId: number
+  rareza: number
+  nivel: number
+  monedas: number
+  tx: string
+  momento: number
+}
+
+/** Historial leído directamente de los eventos del contrato Misiones: no hay servidor que lo guarde. */
+async function cargarEntregas(): Promise<Entrega[]> {
+  if (!hay.misiones) return []
+  const eventos = await buscarEventos(misionesLectura, misionesLectura.filters.MisionReclamada(), CONFIG.misionesBlock)
+  const entregas = await Promise.all(
+    eventos.map(async (e) => ({
+      jugador: e.args.jugador as string,
+      misionId: Number(e.args.misionId),
+      rareza: Number(e.args.rareza),
+      nivel: Number(e.args.nivel),
+      monedas: Number(e.args.monedasGanadas),
+      tx: e.transactionHash,
+      momento: await marcaDeTiempo(e.blockNumber),
+    })),
+  )
+  return entregas.reverse()
+}
+
 function Panel() {
-  const { datos, cargando, error, recargar } = useCarga(() => servidor.solicitudes(), [])
-  const entregas = datos?.solicitudes ?? []
+  const { datos, cargando, error, recargar } = useCarga(cargarEntregas, [])
 
   return (
     <>
       <div className="barra-herramientas">
-        <span className="tenue">El juego entrega los objetos de las misiones con su cuenta autorizada; aquí queda el registro.</span>
+        <span className="tenue">Las misiones las resuelve el contrato Misiones; este registro sale de sus eventos en la cadena.</span>
         <button className="btn btn-sec" onClick={recargar} disabled={cargando}>
           Actualizar
         </button>
       </div>
-      {cargando && !datos && <Cargando texto="Consultando al servidor…" />}
+      {cargando && !datos && <Cargando texto="Leyendo los eventos del contrato…" />}
       {error && <ErrorCarga mensaje={error} alReintentar={recargar} />}
-      {datos && entregas.length === 0 && <p className="vacio">Todavía no se ha entregado ningún objeto.</p>}
-      {entregas.length > 0 && (
+      {datos && datos.length === 0 && <p className="vacio">Todavía nadie ha completado una misión.</p>}
+      {datos && datos.length > 0 && (
         <div className="tabla-marco">
           <table className="tabla">
             <thead>
               <tr>
-                <th>Objeto</th>
+                <th>Fecha</th>
                 <th>Jugador</th>
-                <th>Tipo</th>
-                <th>Nivel</th>
-                <th>Rareza</th>
-                <th>IPFS</th>
+                <th>Misión</th>
+                <th>Premio</th>
+                <th>Monedas</th>
                 <th>Transacción</th>
               </tr>
             </thead>
             <tbody>
-              {entregas.map((s) => (
-                <tr key={s.id}>
-                  <td>#{s.tokenId}</td>
-                  <td>
-                    <Direccion valor={s.jugador} />
-                  </td>
-                  <td>{s.nombre}</td>
-                  <td>{s.nivelInicial}</td>
-                  <td>{RAREZAS[s.rareza]}</td>
-                  <td>
-                    {s.uri ? (
-                      <a href={aHttp(s.uri)} target="_blank" rel="noreferrer" title={s.uri}>
-                        {s.uri.slice(7, 17)}…
+              {datos.map((s) => {
+                const m = MISIONES_DATOS[s.misionId - 1]
+                return (
+                  <tr key={s.tx + s.misionId}>
+                    <td className="tenue">{fecha(s.momento)}</td>
+                    <td>
+                      <Direccion valor={s.jugador} />
+                    </td>
+                    <td>
+                      {s.misionId}. {m?.nombre ?? 'Misión'}
+                    </td>
+                    <td>{m?.objeto ? `${m.objeto} · ${RAREZAS[s.rareza]} · nivel ${s.nivel}` : `Objeto sube al nivel ${s.nivel}`}</td>
+                    <td>{s.monedas}</td>
+                    <td>
+                      <a href={urlTx(s.tx)} target="_blank" rel="noreferrer">
+                        ver
                       </a>
-                    ) : (
-                      <span className="tenue">sin IPFS</span>
-                    )}
-                  </td>
-                  <td>
-                    <a href={urlTx(s.txHash)} target="_blank" rel="noreferrer">
-                      ver
-                    </a>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

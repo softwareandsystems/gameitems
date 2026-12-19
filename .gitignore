@@ -1,4 +1,4 @@
-# Secretos: nunca se suben (clave de la cuenta del juego, JWT de Pinata)
+# Secretos: nunca se suben (JWT de Pinata en metadata/.env)
 .env
 .env.*
 !.env.example
@@ -7,6 +7,6 @@
 node_modules
 dist
 
-# Datos locales del servidor
-ipfs-cache.json
+# Archivos generados
 *.log
+metadata/json

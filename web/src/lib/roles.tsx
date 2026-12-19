@@ -10,7 +10,7 @@ export type Vista = 'jugador' | 'admin'
 interface Roles {
   /** La cuenta es el administrador (owner) del contrato; no importa quién lo desplegó. */
   esAdmin: boolean
-  /** La cuenta está autorizada como cuenta de juego (en el prototipo la usa el servidor). */
+  /** La cuenta está autorizada como cuenta de juego (en el prototipo es el contrato Misiones). */
   esJuego: boolean
   /** Ya se leyeron los permisos de la cuenta conectada. */
   cargado: boolean
