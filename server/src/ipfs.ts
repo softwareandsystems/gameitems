@@ -50,7 +50,9 @@ const enCurso = new Map<string, Promise<string>>();
  */
 export function metadatosDeMision(m: Mision): Promise<string> {
   if (!pinataActivo) return Promise.resolve("");
-  const previa = enCurso.get(String(m.id));
+  // La clave incluye la rareza: la misma mision puede sortear rarezas distintas al mismo tiempo.
+  const claveCurso = `${m.id}-${m.rareza ?? 0}`;
+  const previa = enCurso.get(claveCurso);
   if (previa) return previa;
   const tarea = (async () => {
     const imagen = await readFile(path.join(CARPETA_IMAGENES, m.imagen!));
@@ -78,7 +80,7 @@ export function metadatosDeMision(m: Mision): Promise<string> {
     cache[clave] = uri;
     await writeFile(ARCHIVO_CACHE, JSON.stringify(cache, null, 2));
     return uri;
-  })().finally(() => enCurso.delete(String(m.id)));
-  enCurso.set(String(m.id), tarea);
+  })().finally(() => enCurso.delete(claveCurso));
+  enCurso.set(claveCurso, tarea);
   return tarea;
 }

@@ -51,6 +51,12 @@ contract GameItems is ERC721, Ownable {
         _;
     }
 
+    // crean objetos el administrador (a mano) y las cuentas de juego autorizadas (recompensas de misiones)
+    modifier puedeCrear() {
+        require(msg.sender == owner() || cuentasJuego[msg.sender], "Solo el administrador o una cuenta de juego puede crear objetos");
+        _;
+    }
+
     // el administrador pasa a ser el owner del contrato (no tiene que ser quien despliega)
     constructor(address _administrador, address _cuentaJuego) ERC721("GameItems", "GITM") Ownable(_administrador) {
         require(_cuentaJuego != address(0), "Direccion invalida");
@@ -87,7 +93,7 @@ contract GameItems is ERC721, Ownable {
         emit TipoCreado(tipoId, _nombre, _tope);
     }
 
-    function crearObjeto(address _jugador, uint256 _tipoId, uint256 _nivelInicial, uint256 _rareza, string memory _uriIPFS) public onlyOwner {
+    function crearObjeto(address _jugador, uint256 _tipoId, uint256 _nivelInicial, uint256 _rareza, string memory _uriIPFS) public puedeCrear {
         require(_tipoId >= 1 && _tipoId <= totalTipos, "El tipo no existe");
         require(tipos[_tipoId].creados < tipos[_tipoId].tope, "Se alcanzo el tope de unidades");
         require(_nivelInicial >= 1 && _nivelInicial <= nivelMaximo, "Nivel inicial fuera de rango");

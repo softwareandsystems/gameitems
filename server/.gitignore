@@ -1,3 +1,5 @@
 .env
 node_modules
 ipfs-cache.json
+datos-juego.json
+datos-juego.json.tmp

@@ -1,8 +1,8 @@
 import cors from "cors";
+import { nombreAlmacen } from "./almacen.js";
 import express, { type NextFunction, type Request, type Response } from "express";
-import { Interface, getAddress, isAddress, verifyMessage } from "ethers";
+import { getAddress, isAddress, verifyMessage } from "ethers";
 import {
-  ITEMS_ABI,
   NIVEL_MAXIMO,
   buscarTipoId,
   config,
@@ -18,9 +18,15 @@ import {
   NIVELES_POR_PIEDRA,
   PRECIO_PIEDRA,
   jugador,
-  nuevaSolicitud,
+  cargarEstado,
+  guardar,
+  guardarYa,
+  registrarEntrega,
   solicitudes,
+  sortearPremio,
 } from "./juego.js";
+
+const NOMBRES_RAREZA = ["Comun", "Raro", "Epico", "Legendario"];
 
 class ErrorHttp extends Error {
   constructor(
@@ -37,6 +43,11 @@ const origenPermitido = (origen: string | undefined) =>
   !origen || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen) || config.webOrigenes.includes(origen);
 app.use(cors({ origin: (origen, devolver) => devolver(null, origenPermitido(origen)) }));
 app.use(express.json());
+// Cualquier peticion que cambie algo (POST) termina con un guardado del estado.
+app.use((req, res, next) => {
+  if (req.method === "POST") res.on("finish", guardar);
+  next();
+});
 
 const asincrono =
   (fn: (req: Request, res: Response) => Promise<void>) => (req: Request, res: Response, next: NextFunction) =>
@@ -95,6 +106,20 @@ async function subirNivelOnChain(tokenId: bigint, niveles: number) {
   });
 }
 
+// Flujo 4.1 - la cuenta del juego (autorizada por el administrador) entrega el objeto de la mision.
+async function crearObjetoOnChain(jugadorDir: string, tipoId: bigint, nivel: number, rareza: number, uri: string) {
+  return enCola(async () => {
+    const tx = await itemsJuego.crearObjeto(jugadorDir, tipoId, nivel, rareza, uri);
+    const recibo = await tx.wait();
+    for (const log of recibo?.logs ?? []) {
+      if (log.address.toLowerCase() !== config.itemsAddress.toLowerCase()) continue;
+      const evento = itemsJuego.interface.parseLog(log);
+      if (evento?.name === "ObjetoCreado") return { tokenId: (evento.args.tokenId as bigint).toString(), txHash: tx.hash as string };
+    }
+    throw new ErrorHttp(502, "La transaccion se envio pero no se encontro el objeto creado");
+  });
+}
+
 // --------------------------------------------------------------------------
 
 app.get(
@@ -120,7 +145,7 @@ app.get("/api/jugador/:direccion", (req, res) => {
   res.json(jugador(direccionValida(req.params.direccion)));
 });
 
-// Flujo 4.1 - el servidor comprueba la mision, define los valores iniciales y pide al administrador que cree el objeto.
+// Flujo 4.1 - el servidor comprueba la mision, define los valores iniciales y la cuenta del juego crea el objeto.
 // Flujo 4.6 - las misiones de nivel suben un objeto a traves de la cuenta del juego.
 app.post(
   "/api/misiones/completar",
@@ -129,78 +154,69 @@ app.post(
     const mision = MISIONES.find((m) => m.id === Number(req.body?.misionId));
     if (!mision) throw new ErrorHttp(404, "La mision no existe");
     const j = jugador(dir);
-
-    if (mision.tipo === "objeto") {
-      const tipoId = await buscarTipoId(mision.objeto!);
-      if (tipoId === null) {
-        throw new ErrorHttp(409, `El administrador aun no creo el tipo "${mision.objeto}" en el contrato`);
-      }
-      let uri: string;
-      try {
-        uri = await metadatosDeMision(mision);
-      } catch (e) {
-        throw new ErrorHttp(502, `No se pudo subir el objeto a IPFS: ${(e as Error).message}`);
-      }
-      const solicitud = nuevaSolicitud({
-        jugador: dir,
-        misionId: mision.id,
-        tipoId: tipoId.toString(),
-        nombre: mision.objeto!,
-        nivelInicial: mision.nivelInicial!,
-        rareza: mision.rareza!,
-        uri,
-      });
-      j.monedas += mision.monedas;
-      res.json({ mensaje: "Mision completada. El administrador debe aprobar la creacion del objeto.", solicitud, jugador: j });
-      return;
+    if (j.completadas.includes(mision.id)) throw new ErrorHttp(409, "Ya completaste esta mision");
+    if (mision.requiere && !j.completadas.includes(mision.requiere)) {
+      const previa = MISIONES.find((m) => m.id === mision.requiere);
+      throw new ErrorHttp(409, `Primero completa "${previa?.nombre}"`);
     }
 
-    // mision de nivel
-    const { tokenId, mensaje, firma } = req.body ?? {};
-    if (tokenId === undefined || tokenId === "") throw new ErrorHttp(400, "Indica el objeto que subira de nivel");
-    await verificarPropietario("mision", dir, tokenId, mensaje, firma);
-    const resultado = await subirNivelOnChain(BigInt(tokenId), mision.nivelesQueSube!);
-    j.monedas += mision.monedas;
-    res.json({ mensaje: "Mision completada.", ...resultado, jugador: j });
+    // La mision se reserva antes de las comprobaciones lentas: dos clics seguidos no la cuentan dos veces.
+    // Si algo falla (tipo sin crear, IPFS, cadena), se libera para que el jugador pueda reintentar.
+    j.completadas.push(mision.id);
+    try {
+      if (mision.tipo === "objeto") {
+        const tipoId = await buscarTipoId(mision.objeto!);
+        if (tipoId === null) {
+          throw new ErrorHttp(409, `El administrador aun no creo el tipo "${mision.objeto}" en el contrato`);
+        }
+        // Premio aleatorio: la rareza y el nivel salen de la tabla de la region (ver juego.ts).
+        const premio = sortearPremio(mision);
+        let uri: string;
+        try {
+          uri = await metadatosDeMision({ ...mision, rareza: premio.rareza });
+        } catch (e) {
+          throw new ErrorHttp(502, `No se pudo subir el objeto a IPFS: ${(e as Error).message}`);
+        }
+        let entregado: { tokenId: string; txHash: string };
+        try {
+          entregado = await crearObjetoOnChain(dir, tipoId, premio.nivel, premio.rareza, uri);
+        } catch (e) {
+          if (e instanceof ErrorHttp) throw e;
+          const err = e as { shortMessage?: string; reason?: string };
+          throw new ErrorHttp(502, `No se pudo entregar el objeto: ${err.reason || err.shortMessage || "la cadena lo rechazo"}`);
+        }
+        const entrega = registrarEntrega({
+          jugador: dir,
+          misionId: mision.id,
+          tipoId: tipoId.toString(),
+          nombre: mision.objeto!,
+          nivelInicial: premio.nivel,
+          rareza: premio.rareza,
+          uri,
+          ...entregado,
+        });
+        j.monedas += mision.monedas;
+        res.json({ mensaje: `Mision completada. Recibiste ${mision.objeto} #${entregado.tokenId} (${NOMBRES_RAREZA[premio.rareza]}, nivel ${premio.nivel}).`, entrega, jugador: j });
+        return;
+      }
+
+      // mision de nivel
+      const { tokenId, mensaje, firma } = req.body ?? {};
+      if (tokenId === undefined || tokenId === "") throw new ErrorHttp(400, "Indica el objeto que subira de nivel");
+      await verificarPropietario("mision", dir, tokenId, mensaje, firma);
+      const resultado = await subirNivelOnChain(BigInt(tokenId), mision.nivelesQueSube!);
+      j.monedas += mision.monedas;
+      res.json({ mensaje: "Mision completada.", ...resultado, jugador: j });
+    } catch (e) {
+      j.completadas = j.completadas.filter((id) => id !== mision.id);
+      throw e;
+    }
   }),
 );
 
 app.get("/api/solicitudes", (_req, res) => {
   res.json({ solicitudes: [...solicitudes].reverse() });
 });
-
-// La web avisa con el hash de la transaccion que firmo el administrador; el servidor lo comprueba en la cadena.
-app.post(
-  "/api/solicitudes/:id/confirmar",
-  asincrono(async (req, res) => {
-    const s = solicitudes.find((x) => x.id === Number(req.params.id));
-    if (!s) throw new ErrorHttp(404, "La solicitud no existe");
-    if (s.estado === "creada") throw new ErrorHttp(409, "La solicitud ya fue atendida");
-    const txHash = String(req.body?.txHash ?? "");
-    if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) throw new ErrorHttp(400, "Hash de transaccion invalido");
-    // El nodo del servidor puede ir unos segundos por detras del que uso MetaMask: espera el recibo.
-    let recibo = await provider.getTransactionReceipt(txHash);
-    for (let intento = 0; !recibo && intento < 10; intento++) {
-      await new Promise((r) => setTimeout(r, 2000));
-      recibo = await provider.getTransactionReceipt(txHash);
-    }
-    if (!recibo || recibo.status !== 1) throw new ErrorHttp(400, "La transaccion no existe o fallo");
-
-    const iface = new Interface(ITEMS_ABI);
-    for (const log of recibo.logs) {
-      if (log.address.toLowerCase() !== config.itemsAddress.toLowerCase()) continue;
-      const evento = iface.parseLog(log);
-      if (evento?.name === "ObjetoCreado" && evento.args.propietario === s.jugador && evento.args.tipoId.toString() === s.tipoId) {
-        s.estado = "creada";
-        s.tokenId = evento.args.tokenId.toString();
-        s.txHash = txHash;
-        res.json({ solicitud: s });
-        return;
-      }
-    }
-    throw new ErrorHttp(400, "Esa transaccion no creo el objeto de esta solicitud");
-  }),
-);
 
 app.post("/api/tienda/comprar-piedra", (req, res) => {
   const j = jugador(direccionValida(req.body?.jugador));
@@ -247,16 +263,26 @@ async function iniciar() {
   const codigo = await provider.getCode(config.itemsAddress);
   if (codigo === "0x") throw new Error(`No hay ningun contrato en ${config.itemsAddress}. Revisa ITEMS_ADDRESS.`);
   if (!(await itemsLectura.cuentasJuego(cuentaJuego.address))) {
-    console.warn(`Aviso: ${cuentaJuego.address} NO esta autorizada como cuenta de juego en el contrato; subirNivel sera rechazado.`);
+    console.warn(`Aviso: ${cuentaJuego.address} NO esta autorizada como cuenta de juego en el contrato; no podra entregar objetos ni subir niveles.`);
   }
   if ((await provider.getBalance(cuentaJuego.address)) === 0n) {
     console.warn("Aviso: la cuenta del juego no tiene ETH de Sepolia para pagar el gas.");
   }
   if (!pinataActivo) console.warn("Aviso: PINATA_JWT vacio; los objetos se crearan sin imagen ni metadatos en IPFS.");
 
+  const previo = await cargarEstado();
+  console.log(`Estado del juego: ${nombreAlmacen} (${previo.jugadores} jugadores, ${previo.solicitudes} solicitudes recuperadas)`);
+
   app.listen(config.port, () => {
     console.log(`Servidor del juego en http://localhost:${config.port}`);
     console.log(`Cuenta del juego: ${cuentaJuego.address}`);
+  });
+}
+
+// Al apagar (Ctrl+C o reinicio de Render) se guarda lo pendiente antes de salir.
+for (const senal of ["SIGINT", "SIGTERM"] as const) {
+  process.on(senal, () => {
+    void guardarYa().finally(() => process.exit(0));
   });
 }
 

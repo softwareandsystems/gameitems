@@ -8,10 +8,16 @@ export interface Mision {
   descripcion: string
   tipo: 'objeto' | 'nivel'
   objeto?: string
+  /** Nivel base: el sorteo puede sumarle. */
   nivelInicial?: number
+  /** Rareza mínima garantizada. */
   rareza?: number
   nivelesQueSube?: number
   monedas: number
+  /** Región del mapa. */
+  region: string
+  /** Id de la misión que hay que completar antes. */
+  requiere?: number
 }
 
 export interface Solicitud {
@@ -23,14 +29,16 @@ export interface Solicitud {
   nivelInicial: number
   rareza: number
   uri: string
-  estado: 'pendiente' | 'creada'
-  tokenId?: string
-  txHash?: string
+  estado: 'creada'
+  tokenId: string
+  txHash: string
 }
 
 export interface EstadoJugador {
   monedas: number
   piedras: number
+  /** Ids de las misiones que ya completó. */
+  completadas: number[]
 }
 
 export interface Salud {
@@ -64,8 +72,7 @@ export const servidor = {
   jugador: (direccion: string) => llamar<EstadoJugador>(`/api/jugador/${direccion}`),
   solicitudes: () => llamar<{ solicitudes: Solicitud[] }>('/api/solicitudes'),
   completarMision: (cuerpo: Record<string, unknown>) =>
-    llamar<{ mensaje: string; solicitud?: Solicitud; txHash?: string; nivelNuevo?: number }>('/api/misiones/completar', cuerpo),
-  confirmarSolicitud: (id: number, txHash: string) => llamar<{ solicitud: Solicitud }>(`/api/solicitudes/${id}/confirmar`, { txHash }),
+    llamar<{ mensaje: string; entrega?: Solicitud; txHash?: string; nivelNuevo?: number }>('/api/misiones/completar', cuerpo),
   comprarPiedra: (jugador: string) => llamar<{ mensaje: string }>('/api/tienda/comprar-piedra', { jugador }),
   usarPiedra: (cuerpo: Record<string, unknown>) =>
     llamar<{ mensaje: string; txHash: string; nivelAnterior: number; nivelNuevo: number }>('/api/piedras/usar', cuerpo),

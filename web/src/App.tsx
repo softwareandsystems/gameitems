@@ -76,7 +76,7 @@ const ADMIN: Grupo[] = [
   {
     nombre: 'Sala del Maestro',
     paginas: [
-      { id: 'solicitudes', etiqueta: 'Solicitudes', titulo: 'Recompensas por entregar', vista: <Solicitudes /> },
+      { id: 'solicitudes', etiqueta: 'Entregas', titulo: 'Objetos entregados por el juego', vista: <Solicitudes /> },
       { id: 'tipos', etiqueta: 'Forja', titulo: 'Forja de objetos', vista: <Tipos /> },
       { id: 'juegos', etiqueta: 'Juegos', titulo: 'Cuentas de juego', vista: <Juegos /> },
       { id: 'sistema', etiqueta: 'Sistema', titulo: 'Estado del sistema', vista: <Sistema /> },

@@ -6,6 +6,7 @@ export const ITEMS_ABI = [
   "function totalTipos() view returns (uint256)",
   "function tipo(uint256 tipoId) view returns (string nombre, uint256 tope, uint256 creados)",
   "function subirNivel(uint256 tokenId, uint256 nivelNuevo)",
+  "function crearObjeto(address jugador, uint256 tipoId, uint256 nivelInicial, uint256 rareza, string uri)",
   "function cuentasJuego(address cuenta) view returns (bool)",
   "event ObjetoCreado(uint256 indexed tokenId, address indexed propietario, uint256 indexed tipoId, uint256 nivel, uint256 rareza)",
 ];

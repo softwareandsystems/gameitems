@@ -1087,3 +1087,137 @@ a:focus-visible,
 .publico main {
   margin: 0 auto;
 }
+
+.mision-hecha {
+  opacity: 0.6;
+}
+
+/* mapa de misiones */
+.progreso-mapa {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.progreso-mapa h2 {
+  margin: 0 0 0.2rem;
+}
+.progreso-mapa p {
+  margin: 0;
+}
+.barra-progreso {
+  height: 8px;
+  margin: 0.7rem 0 1.2rem;
+  background: var(--hueco);
+  border: 1px solid var(--borde);
+}
+.barra-progreso i {
+  display: block;
+  height: 100%;
+  background: var(--acento);
+}
+.region {
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem 1rem;
+  background: var(--panel);
+  border: 2px solid var(--borde);
+}
+.region-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.region-cabecera h3 {
+  margin: 0;
+  font-family: var(--titulo);
+  color: var(--acento);
+  font-size: 1.05rem;
+}
+.region-mapa {
+  position: relative;
+  height: 240px;
+  margin-top: 0.7rem;
+  background: var(--hueco);
+  border: 1px solid var(--borde);
+}
+.region-mapa svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.region-mapa polyline {
+  fill: none;
+  stroke: var(--borde-fuerte);
+  stroke-width: 3;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.nodo {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: 128px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--texto);
+  cursor: pointer;
+  font: inherit;
+}
+.nodo-disco {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 3px solid var(--borde-fuerte);
+  background: var(--panel);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.nodo-nivel .nodo-disco {
+  border-radius: 8px;
+}
+.nodo-nombre {
+  font-size: 0.78rem;
+  line-height: 1.15;
+  text-align: center;
+  padding: 0.1rem 0.3rem;
+  background: var(--hueco);
+}
+.nodo-libre .nodo-disco {
+  border-color: var(--acento);
+  color: var(--acento);
+}
+.nodo-hecho .nodo-disco {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: var(--hueco);
+}
+.nodo-bloq {
+  opacity: 0.55;
+}
+.nodo:hover .nodo-disco,
+.nodo:focus-visible .nodo-disco {
+  border-color: var(--acento-2);
+}
+.moneda-premio {
+  margin: 0.8rem 0;
+}
+@media (max-width: 760px) {
+  .region-mapa {
+    height: 300px;
+  }
+  .nodo {
+    width: 84px;
+  }
+  .nodo-nombre {
+    font-size: 0.68rem;
+  }
+}

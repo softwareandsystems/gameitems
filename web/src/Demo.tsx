@@ -53,8 +53,8 @@ export default function Demo() {
     setPagina(a ? 'solicitudes' : 'mochila')
   }
 
-  const menu = admin ? [{ id: 'solicitudes' as Pagina, etiqueta: 'Solicitudes' }] : MENU_JUGADOR
-  const titulo = { mochila: 'Mochila', misiones: 'Misiones y mercader', arena: 'La Arena', solicitudes: 'Recompensas por entregar' }[pagina]
+  const menu = admin ? [{ id: 'solicitudes' as Pagina, etiqueta: 'Entregas' }] : MENU_JUGADOR
+  const titulo = { mochila: 'Mochila', misiones: 'Misiones y mercader', arena: 'La Arena', solicitudes: 'Objetos entregados por el juego' }[pagina]
 
   return (
     <div className={`app ${admin ? 'app-admin' : 'app-jugador'}`}>
@@ -162,7 +162,7 @@ export default function Demo() {
 
           {pagina === 'solicitudes' && (
             <>
-              <h2>Pendientes</h2>
+              <h2>Entregas</h2>
               <div className="tabla-marco">
                 <table className="tabla">
                   <thead>
@@ -172,7 +172,7 @@ export default function Demo() {
                       <th>Objeto</th>
                       <th>Nivel</th>
                       <th>Rareza</th>
-                      <th />
+                      <th>Objeto</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -184,9 +184,7 @@ export default function Demo() {
                       <td>Escudo de Hielo</td>
                       <td>5</td>
                       <td>Épico</td>
-                      <td className="acciones">
-                        <button className="btn btn-s">Firmar y crear</button>
-                      </td>
+                      <td>#4</td>
                     </tr>
                     <tr>
                       <td>2</td>
@@ -196,9 +194,7 @@ export default function Demo() {
                       <td>Espada del Dragón</td>
                       <td>10</td>
                       <td>Legendario</td>
-                      <td className="acciones">
-                        <button className="btn btn-s">Firmar y crear</button>
-                      </td>
+                      <td>#5</td>
                     </tr>
                   </tbody>
                 </table>

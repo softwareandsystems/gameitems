@@ -53,7 +53,7 @@ function Panel() {
   return (
     <>
       {!esAdmin && <p className="error-campo">Esta cuenta no es la administradora del contrato.</p>}
-      <p className="tenue">Cada juego o servidor usa una cuenta propia. Solo puede subir el nivel de los objetos.</p>
+      <p className="tenue">Cada juego o servidor usa una cuenta propia. Puede entregar los objetos de las misiones (dentro del tope de cada tipo) y subir su nivel.</p>
 
       <h2>Cuentas autorizadas</h2>
       {cargando && !datos && <Cargando />}
