@@ -35,18 +35,24 @@ const IMAGENES: Record<string, string> = {
   "Espada del Dragón": "espada-del-dragon.svg",
   "Escudo de Hielo": "escudo-de-hielo.svg",
   "Armadura Dorada": "armadura-dorada.svg",
+  "Casco de Hierro": "casco-de-hierro.svg",
+  "Botas Aladas": "botas-aladas.svg",
+  "Arco Élfico": "arco-elfico.svg",
+  "Bastón del Mago": "baston-del-mago.svg",
+  "Anillo de Fuego": "anillo-de-fuego.svg",
+  "Amuleto Lunar": "amuleto-lunar.svg",
 };
 
 type Fila = [string, string, string, string | null, number, number, number];
 
 const FILAS: Fila[] = [
   // --- Bosque Susurrante ---
-  ["Bosque Susurrante", "Campamento Bandido", "Registra el campamento y recupera lo que dejaron los bandidos.", "Armadura Dorada", 2, 0, 10],
-  ["Bosque Susurrante", "Claro de los Lobos", "Ahuyenta a la manada y toma lo que protegían.", "Armadura Dorada", 3, 0, 15],
+  ["Bosque Susurrante", "Campamento Bandido", "Registra el campamento y recupera el casco que dejaron los bandidos.", "Casco de Hierro", 2, 0, 10],
+  ["Bosque Susurrante", "Claro de los Lobos", "Ahuyenta a la manada y recupera las botas de un mensajero caído.", "Botas Aladas", 3, 0, 15],
   ["Bosque Susurrante", "Guarida de los Goblins", "Expulsa a los goblins y toma su espada.", "Espada del Dragón", 3, 0, 20],
   ["Bosque Susurrante", "Torre del Mago", "Resuelve los acertijos del mago: uno de tus objetos sube de nivel.", null, 2, 0, 25],
-  ["Bosque Susurrante", "Sendero del Cazador", "Sigue el rastro hasta el refugio del cazador furtivo.", "Armadura Dorada", 4, 0, 30],
-  ["Bosque Susurrante", "Cabaña del Ermitaño", "El ermitaño te cambia un escudo por un favor.", "Escudo de Hielo", 3, 0, 40],
+  ["Bosque Susurrante", "Sendero del Cazador", "Sigue el rastro hasta el refugio del cazador furtivo y toma su arco.", "Arco Élfico", 4, 0, 30],
+  ["Bosque Susurrante", "Cabaña del Ermitaño", "El ermitaño te entrega su bastón a cambio de un favor.", "Bastón del Mago", 3, 0, 40],
   // --- Montañas Heladas ---
   ["Montañas Heladas", "Lago Congelado", "Cruza el hielo fino y rescata un escudo del fondo del lago.", "Escudo de Hielo", 4, 0, 50],
   ["Montañas Heladas", "Paso Nevado", "Atraviesa la ventisca y recupera la armadura de un explorador.", "Armadura Dorada", 5, 0, 60],
@@ -55,19 +61,19 @@ const FILAS: Fila[] = [
   ["Montañas Heladas", "Fortaleza de Escarcha", "Asalta la fortaleza y toma la armadura del capitán.", "Armadura Dorada", 6, 0, 100],
   ["Montañas Heladas", "Cueva del Yeti", "Derrota al yeti: uno de tus objetos sube de nivel.", null, 3, 0, 110],
   // --- Desierto Ardiente ---
-  ["Desierto Ardiente", "Oasis Perdido", "Encuentra el oasis y la armadura que un viajero olvidó.", "Armadura Dorada", 6, 0, 125],
-  ["Desierto Ardiente", "Ruinas del Sol", "Explora las ruinas y recupera una espada antigua.", "Espada del Dragón", 6, 0, 135],
+  ["Desierto Ardiente", "Oasis Perdido", "Encuentra el oasis y el anillo que un viajero olvidó.", "Anillo de Fuego", 6, 0, 125],
+  ["Desierto Ardiente", "Ruinas del Sol", "Explora las ruinas y recupera un amuleto antiguo.", "Amuleto Lunar", 6, 0, 135],
   ["Desierto Ardiente", "Tormenta de Arena", "Sobrevive a la tormenta: uno de tus objetos sube de nivel.", null, 3, 0, 150],
   ["Desierto Ardiente", "Templo del Faraón", "Burla las trampas del templo y toma la armadura del faraón.", "Armadura Dorada", 8, 0, 160],
   ["Desierto Ardiente", "Cañón de los Bandidos", "Vence a la banda del cañón y quédate con su espada.", "Espada del Dragón", 8, 0, 175],
   ["Desierto Ardiente", "Guardián de las Dunas", "Vence al guardián: uno de tus objetos sube de nivel.", null, 4, 0, 190],
   // --- Mazmorra Profunda ---
-  ["Mazmorra Profunda", "Catacumbas", "Baja a las catacumbas y recupera una armadura de los caídos.", "Armadura Dorada", 9, 1, 200],
+  ["Mazmorra Profunda", "Catacumbas", "Baja a las catacumbas y recupera el casco de un caído.", "Casco de Hierro", 9, 1, 200],
   ["Mazmorra Profunda", "Sala de los Espejos", "Encuentra la salida verdadera: uno de tus objetos sube de nivel.", null, 3, 0, 215],
   ["Mazmorra Profunda", "Fortaleza Dorada", "Asalta la fortaleza y toma la armadura del rey.", "Armadura Dorada", 10, 1, 230],
   ["Mazmorra Profunda", "Jefe de la Mazmorra", "Vence al jefe de la mazmorra: uno de tus objetos sube de nivel.", null, 4, 0, 250],
-  ["Mazmorra Profunda", "Forja Maldita", "Apaga la forja maldita y llévate lo último que fabricó.", "Espada del Dragón", 10, 1, 275],
-  ["Mazmorra Profunda", "Cámara del Tesoro", "Abre la cámara y elige un escudo del tesoro.", "Escudo de Hielo", 8, 1, 300],
+  ["Mazmorra Profunda", "Forja Maldita", "Apaga la forja maldita y llévate el anillo que fabricó.", "Anillo de Fuego", 10, 1, 275],
+  ["Mazmorra Profunda", "Cámara del Tesoro", "Abre la cámara y elige las botas del tesoro.", "Botas Aladas", 8, 1, 300],
   // --- Reino del Dragón ---
   ["Reino del Dragón", "Cueva del Dragón", "Derrota al dragón y reclama su espada.", "Espada del Dragón", 10, 3, 325],
   ["Reino del Dragón", "Nido de Wyverns", "Cruza el nido: uno de tus objetos sube de nivel.", null, 4, 0, 350],

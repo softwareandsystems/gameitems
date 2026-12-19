@@ -13,6 +13,12 @@ const TIPOS_DEL_JUEGO = [
   { nombre: 'Espada del Dragón', tope: 100 },
   { nombre: 'Escudo de Hielo', tope: 100 },
   { nombre: 'Armadura Dorada', tope: 100 },
+  { nombre: 'Casco de Hierro', tope: 100 },
+  { nombre: 'Botas Aladas', tope: 100 },
+  { nombre: 'Arco Élfico', tope: 100 },
+  { nombre: 'Bastón del Mago', tope: 100 },
+  { nombre: 'Anillo de Fuego', tope: 50 },
+  { nombre: 'Amuleto Lunar', tope: 50 },
 ]
 
 const sinTildes = (t: string) =>

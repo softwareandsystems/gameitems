@@ -33,6 +33,17 @@ const FORMAS = {
   ),
   escudo: <path d="M32 4 54 12V32C54 47 44 56 32 61 20 56 10 47 10 32V12Z" />,
   armadura: <path d="M19 6 26 12H38L45 6 58 16 51 28 46 25V58H18V25L13 28 6 16Z" />,
+  casco: <path fillRule="evenodd" d="M12 36C12 18 21 8 32 8S52 18 52 36V44L46 56H18L12 44ZM19 28V34H45V28Z" />,
+  botas: <path d="M18 6H38V36L54 42C58 44 60 47 60 51V58H14V6Z" />,
+  arco: <path d="M20 4C46 14 46 50 20 60C32 50 32 14 20 4ZM6 30H52V34H6ZM58 32 48 26V38Z" />,
+  baston: (
+    <g transform="rotate(35 32 32)">
+      <rect x="29" y="18" width="6" height="44" />
+      <circle cx="32" cy="12" r="9" />
+    </g>
+  ),
+  anillo: <path fillRule="evenodd" d="M32 22a19 19 0 1 0 .001 0ZM32 30a11 11 0 1 1-.001 0ZM32 2 40 10 32 18 24 10Z" />,
+  amuleto: <path d="M18 4 32 24 46 4H49L32 30 15 4ZM32 28C17 28 12 38 12 44A20 20 0 0 0 52 44C52 38 47 28 32 28Z" />,
   gema: <path d="M20 8H44L58 24 32 58 6 24Z" />,
 }
 
@@ -40,7 +51,13 @@ function formaDe(nombre: string) {
   const n = sinTildes(nombre)
   if (n.includes('espada') || n.includes('daga') || n.includes('hacha')) return FORMAS.espada
   if (n.includes('escudo')) return FORMAS.escudo
-  if (n.includes('armadura') || n.includes('casco') || n.includes('peto')) return FORMAS.armadura
+  if (n.includes('armadura') || n.includes('peto')) return FORMAS.armadura
+  if (n.includes('casco')) return FORMAS.casco
+  if (n.includes('bota')) return FORMAS.botas
+  if (n.includes('arco')) return FORMAS.arco
+  if (n.includes('baston')) return FORMAS.baston
+  if (n.includes('anillo')) return FORMAS.anillo
+  if (n.includes('amuleto')) return FORMAS.amuleto
   return FORMAS.gema
 }
 

@@ -16,7 +16,7 @@ gameitems/
 |---|---|---|
 | `GameItems.sol` | NFT ERC-721 con nombre, nivel y rareza; tope de unidades por tipo; roles | 4.1, 4.2, 4.3, 4.6 |
 | `Marketplace.sol` | Intercambios entre jugadores y ventas directas, atómicos | 4.4, 4.5 |
-| `Arena.sol` | App externa de ejemplo: solo entra quien tenga una Espada del Dragón con un nivel mínimo que se fija al desplegar (el informe usa 12; este prototipo usa 10) | 4.7 |
+| `Arena.sol` | App externa de ejemplo: solo entra quien tenga una Espada del Dragón con un nivel mínimo que se fija al desplegar (10 en este prototipo, igual que en el informe) | 4.7 |
 | `server/` | Simula el servidor de la empresa; usa la cuenta del juego para subir niveles | 4.1, 4.6 |
 | `web/` | Dos accesos: jugador (mochila, intercambios, compra, consulta, misiones, Arena) y administrador, verificado con el contrato | todos |
 
@@ -61,7 +61,7 @@ La cuenta administradora también puede jugar: pulsa **Salir** y entra como Juga
 3. Pestaña *Deploy*: entorno **Injected Provider - MetaMask** en Sepolia. Despliega en este orden:
    1. `GameItems` con `_administrador` = cuenta administradora y `_cuentaJuego` = cuenta del juego (se despliega con cualquier cuenta con ETH).
    2. `Marketplace` con `_direccionItems` = dirección de `GameItems`.
-   3. `Arena` con `_direccionItems`, `_tipoRequerido` = `1` (Espada del Dragón, el primer tipo que se crea) y `_nivelMinimo` = `10` (el informe de ejemplo usa 12; con 10 la espada de la misión ya cumple el requisito, con 11 o 12 hace falta subirla antes).
+   3. `Arena` con `_direccionItems`, `_tipoRequerido` = `1` (Espada del Dragón, el primer tipo que se crea) y `_nivelMinimo` = `10` (con 10, la espada legendaria de la Cueva del Dragón, que llega con nivel de 10 a 12, ya cumple el requisito).
 4. Anota las 3 direcciones y el **número de bloque** de la transacción de despliegue de `GameItems` (Etherscan, campo *Block*).
 
 ### 2. Servidor del juego
@@ -90,7 +90,7 @@ Abre http://localhost:5173 (Vite cambia de puerto si está ocupado; el servidor 
 
 ### 4. Primera prueba completa (en este orden)
 
-1. Con la **cuenta administradora**: *Forja* → *Crear los tipos del juego* (3 firmas).
+1. Con la **cuenta administradora**: *Forja* → *Crear los tipos del juego* (9 firmas, una por tipo: Espada del Dragón, Escudo de Hielo, Armadura Dorada, Casco de Hierro, Botas Aladas, Arco Élfico, Bastón del Mago, Anillo de Fuego y Amuleto Lunar; la Espada debe ir primera porque Arena la reconoce como tipo 1).
 2. Con una **cuenta jugador**: *Misiones* → *Completar misión* en «Cueva del Dragón». El servidor sube la imagen a IPFS y la cuenta del juego crea el objeto en el momento (unos segundos); llega a la *Mochila* sin que el administrador firme nada.
 3. Como administrador: *Entregas* muestra el historial de objetos entregados (opcional).
 4. Como jugador: *Mochila* muestra la espada. En *Misiones* (sección Mercader), compra una piedra morada y úsala: el servidor pide a la cuenta del juego subir el nivel (10 → 15).
@@ -99,7 +99,7 @@ Abre http://localhost:5173 (Vite cambia de puerto si está ocupado; el servidor 
 
 ## Misiones y monedas
 
-El tablero es un **mapa de 30 misiones en 5 regiones** (Bosque Susurrante, Montañas Heladas, Desierto Ardiente, Mazmorra Profunda y Reino del Dragón), de 6 misiones cada una. Se **desbloquean en orden** y el premio sube de 10 monedas (la primera) a 500 (la última). Las hay de dos tipos: 20 **entregan un objeto** (10 armaduras, 5 espadas y 5 escudos) y 10 **suben el nivel** de un objeto del jugador (de 2 a 5 niveles).
+El tablero es un **mapa de 30 misiones en 5 regiones** (Bosque Susurrante, Montañas Heladas, Desierto Ardiente, Mazmorra Profunda y Reino del Dragón), de 6 misiones cada una. Se **desbloquean en orden** y el premio sube de 10 monedas (la primera) a 500 (la última). Las hay de dos tipos: 20 **entregan un objeto** de alguno de los **9 tipos** (5 armaduras, 3 espadas, 3 escudos, 2 cascos, 2 botas, 2 anillos, 1 arco, 1 bastón y 1 amuleto) y 10 **suben el nivel** de un objeto del jugador (de 2 a 5 niveles).
 
 **El objeto que entrega una misión es aleatorio.** El servidor sortea la rareza con una tabla por región (Común / Raro / Épico / Legendario, en %): Bosque 70/25/5/0, Montañas 45/35/17/3, Desierto 25/40/27/8, Mazmorra 0/45/40/15 y Reino del Dragón 0/20/50/30. Cuanto más rara sale, más nivel trae (+2 por escalón, más 0 a 2 al azar), y la rareza se guarda en el contrato junto con el nivel. Así dos jugadores que completan la misma misión pueden recibir objetos distintos, que luego pueden vender o intercambiar. La «Cueva del Dragón» siempre da una espada legendaria, como en el ejemplo del informe. La ventana de la misión solo avisa de que la rareza es al azar; las probabilidades no se muestran al jugador. El sorteo lo hace el servidor (no el contrato): el informe ya dice que el servidor define los valores iniciales, y por eso el jugador debe confiar en que no los manipula. Las tablas y el mínimo de cada misión están en `server/src/juego.ts`.
 
