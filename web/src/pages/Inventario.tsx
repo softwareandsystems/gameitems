@@ -68,10 +68,20 @@ function InventarioDe({ cuenta }: { cuenta: string }) {
           <aside className="detalle">
             <Ficha objeto={elegido} yo={cuenta} />
             <div className="detalle-acciones">
-              <button className="btn" disabled={ocupado} onClick={() => setAccion({ tipo: 'transferir', objeto: elegido })}>
+              <button
+                className="btn"
+                disabled={ocupado || enVenta}
+                title={enVenta ? 'Quítalo de la venta para poder transferirlo' : undefined}
+                onClick={() => setAccion({ tipo: 'transferir', objeto: elegido })}
+              >
                 Transferir
               </button>
-              <button className="btn" disabled={ocupado || !hay.market} onClick={() => setAccion({ tipo: 'intercambiar', objeto: elegido })}>
+              <button
+                className="btn"
+                disabled={ocupado || !hay.market || enVenta}
+                title={enVenta ? 'Quítalo de la venta para poder intercambiarlo' : undefined}
+                onClick={() => setAccion({ tipo: 'intercambiar', objeto: elegido })}
+              >
                 Intercambiar
               </button>
               {enVenta ? (
@@ -84,6 +94,7 @@ function InventarioDe({ cuenta }: { cuenta: string }) {
                 </button>
               )}
             </div>
+            {enVenta && <p className="tenue">Está en venta. Para transferirlo o intercambiarlo, primero quítalo de la venta.</p>}
           </aside>
         </div>
       )}
